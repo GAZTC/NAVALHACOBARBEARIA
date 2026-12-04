@@ -93,8 +93,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .toast.on{transform:translate(-50%,0)}
 .wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);border:0;text-decoration:none}
 .wa svg{width:30px;height:30px;fill:#fff}
-.fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--tx);color:var(--on);box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.bench{position:fixed;top:0;left:0;bottom:0;width:min(420px,100%);z-index:70;background:var(--g1);border-right:1px solid var(--y);padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;transform:translateX(-105%);transition:transform .3s}
+.fab{display:none;position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--tx);color:var(--on);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+body.dev .fab{display:inline-flex}body.dev .bench{visibility:visible}
+.bench{visibility:hidden;position:fixed;top:0;left:0;bottom:0;width:min(420px,100%);z-index:70;background:var(--g1);border-right:1px solid var(--y);padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;transform:translateX(-105%);transition:transform .3s}
 .bench.on{transform:none}
 .bench h3{font-size:30px}.bench h4{margin:26px 0 6px;font:900 24px 'Big Shoulders Display',sans-serif;text-transform:uppercase;color:var(--y)}
 .bench label.l{display:block;font-size:13px;color:var(--mu);margin:12px 0 5px}
@@ -301,7 +302,7 @@ $('#cS').addEventListener('input',e=>{const t=e.target;if(t.type==='file')return
 $('#cS').addEventListener('change',e=>{const t=e.target;if(t.type!=='file'||!t.files[0])return;const r=new FileReader();r.onload=()=>{CFG.sv[+t.dataset.i].img=r.result;grid();toast('Foto aplicada (vale até recarregar)')};r.readAsDataURL(t.files[0])});
 $('#cY').oninput=e=>{CFG.color=e.target.value;document.documentElement.style.setProperty('--y',e.target.value)};
 function build(){const c={...CFG,sv:CFG.sv.map(({n,d,p,img})=>img?{n,d,p,img}:{n,d,p})};const cl=document.documentElement.cloneNode(true);
- cl.querySelectorAll('#bench,#toast,#done').forEach(n=>n.classList.remove('on'));
+ cl.querySelectorAll('#bench,#toast,#done').forEach(n=>n.classList.remove('on'));cl.querySelector('body').classList.remove('dev');
  const last=[...cl.querySelectorAll('script')].pop(),inj=document.createElement('script');
  inj.textContent='window.CLIENT='+JSON.stringify(c).replace(/</g,'\\u003c')+';';last.before(inj);
  return '<!DOCTYPE html>\n'+cl.outerHTML}
@@ -313,7 +314,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')openB(false)});
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('O navegador bloqueou a cópia')}};
 $('#cpC').onclick=()=>copy(JSON.stringify({...CFG,sv:CFG.sv.map(({n,d,p})=>({n,d,p}))},null,2),'Configuração copiada');
 $('#cpS').onclick=()=>copy(AS,'Código copiado. Cole no Apps Script da planilha.');
-quiz();res();bench();paint();load();
+const devMode=()=>{if(location.hash==='#bancada'){document.body.classList.add('dev');openB(true)}};addEventListener('hashchange',devMode);
+quiz();res();bench();paint();load();devMode();
 </script>
 </body>
 </html>
